@@ -69,7 +69,7 @@ function authorized(req) {
 }
 
 function formPage(params, error = "") {
-  const hidden = Object.entries(params).map(([k, v]) =>
+  const hidden = Object.entries(params).filter(([k]) => k !== "password").map(([k, v]) =>
     '<input type="hidden" name="' + k + '" value="' + String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;") + '">'
   ).join("");
   return '<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pokemon champions 認証</title><body style="font-family:system-ui;max-width:480px;margin:48px auto;padding:20px"><h1>Pokemon champions</h1><p>自分のゲーム操作サーバーへの接続を許可します。</p>' +
@@ -205,7 +205,7 @@ const server = http.createServer(async (req, res) => {
     if (!LOGIN_PASSWORD) return json(res, 503, { error: "OAuth login password is not configured" });
     const p = Object.fromEntries(url.searchParams.entries());
     const redirect = safeRedirect(p.redirect_uri);
-    if (p.response_type !== "code" || !redirect || !p.client_id || !p.code_challenge || p.code_challenge_method !== "S256" || p.resource !== RESOURCE) {
+    if (p.response_type !== "code" || !redirect || !p.client_id || !/^https:\/\/chatgpt\\.com\/oauth\/(?:client|[A-Za-z0-9_-]+\/client)\.json$/.test(p.client_id) || !p.code_challenge || p.code_challenge_method !== "S256" || p.resource !== RESOURCE) {
       return json(res, 400, { error: "Invalid OAuth authorization request" });
     }
     if (p.iss && p.iss !== ISSUER) return json(res, 400, { error: "Invalid issuer" });
@@ -218,7 +218,7 @@ const server = http.createServer(async (req, res) => {
       const form = await readBody(req);
       const p = Object.fromEntries(form.entries());
       const redirect = safeRedirect(p.redirect_uri);
-      if (!redirect || p.response_type !== "code" || !p.client_id || !p.code_challenge || p.code_challenge_method !== "S256" || p.resource !== RESOURCE) {
+      if (!redirect || p.response_type !== "code" || !p.client_id || !/^https:\/\/chatgpt\\.com\/oauth\/(?:client|[A-Za-z0-9_-]+\/client)\.json$/.test(p.client_id) || !p.code_challenge || p.code_challenge_method !== "S256" || p.resource !== RESOURCE) {
         return json(res, 400, { error: "Invalid OAuth authorization request" });
       }
       const supplied = Buffer.from(p.password || "");
