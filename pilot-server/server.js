@@ -205,7 +205,7 @@ const server = http.createServer(async (req, res) => {
     if (!LOGIN_PASSWORD) return json(res, 503, { error: "OAuth login password is not configured" });
     const p = Object.fromEntries(url.searchParams.entries());
     const redirect = safeRedirect(p.redirect_uri);
-    if (p.response_type !== "code" || !redirect || !p.client_id || !/^https:\/\/chatgpt\\.com\/oauth\/(?:client|[A-Za-z0-9_-]+\/client)\.json$/.test(p.client_id) || !p.code_challenge || p.code_challenge_method !== "S256" || p.resource !== RESOURCE) {
+    if (p.response_type !== "code" || !redirect || !p.client_id || !/^https:\/\/chatgpt\.com\/oauth\/(?:client|[A-Za-z0-9_-]+\/client)\.json$/.test(p.client_id) || !p.code_challenge || p.code_challenge_method !== "S256" || p.resource !== RESOURCE) {
       return json(res, 400, { error: "Invalid OAuth authorization request" });
     }
     if (p.iss && p.iss !== ISSUER) return json(res, 400, { error: "Invalid issuer" });
@@ -218,7 +218,7 @@ const server = http.createServer(async (req, res) => {
       const form = await readBody(req);
       const p = Object.fromEntries(form.entries());
       const redirect = safeRedirect(p.redirect_uri);
-      if (!redirect || p.response_type !== "code" || !p.client_id || !/^https:\/\/chatgpt\\.com\/oauth\/(?:client|[A-Za-z0-9_-]+\/client)\.json$/.test(p.client_id) || !p.code_challenge || p.code_challenge_method !== "S256" || p.resource !== RESOURCE) {
+      if (!redirect || p.response_type !== "code" || !p.client_id || !/^https:\/\/chatgpt\.com\/oauth\/(?:client|[A-Za-z0-9_-]+\/client)\.json$/.test(p.client_id) || !p.code_challenge || p.code_challenge_method !== "S256" || p.resource !== RESOURCE) {
         return json(res, 400, { error: "Invalid OAuth authorization request" });
       }
       const supplied = Buffer.from(p.password || "");
