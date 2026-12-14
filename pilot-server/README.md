@@ -1,6 +1,6 @@
 # Pokémon Game Pilot server
 
-Authenticated remote-browser MCP server for the Pokémon Champions game.
+OAuth-protected remote-browser MCP server for the user's Pokémon Champions game.
 
 ## Tools
 - `open_game`: open the fixed game URL
@@ -11,13 +11,16 @@ Authenticated remote-browser MCP server for the Pokémon Champions game.
 - `fill_labeled_input`: fill a labeled input
 - `close_browser`: close the browser session
 
-## Security
-- MCP requests require `Authorization: Bearer <PILOT_ACCESS_TOKEN>`.
+## Authentication
+- OAuth authorization-code flow with PKCE (S256).
+- Client ID Metadata Documents are advertised for ChatGPT's custom MCP connection.
+- The user must set `PILOT_LOGIN_PASSWORD` as a private Render environment variable.
+- The password is entered only on this service's authorization page and is exchanged for a short-lived signed bearer token.
+- MCP requests reject missing or invalid tokens.
+- The old `PILOT_ACCESS_TOKEN` variable is no longer used.
 - No arbitrary URL navigation tool is exposed.
-- Do not put account passwords or private credentials into chat.
-- This server is for inspecting and testing the user's own game.
 
 ## Deploy
 Deploy as a separate Render Docker web service using `pilot-server/Dockerfile`.
-Set `PILOT_ACCESS_TOKEN` as a secret environment variable.
+Set `PILOT_LOGIN_PASSWORD` in the service's Environment page before connecting ChatGPT.
 The free instance may sleep while idle, and the browser session is ephemeral.
